@@ -1,0 +1,16 @@
+node_modules/
+dist/
+dist-preview/
+*.log
+.DS_Store
+
+artifacts/qa/
+artifacts/*.zip
+
+# Material privado y exportaciones de Caudal
+.env
+.env.*
+!.env.example
+caudal-respaldo*.json
+caudal-movimientos*.csv
+*.bundle

@@ -1,0 +1,35 @@
+name: Verificar PWA
+
+on:
+  push:
+    branches: [main]
+  workflow_call:
+    inputs:
+      preparar_pages:
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npx playwright install --with-deps webkit chromium --only-shell
+      - run: node scripts/browser-check.mjs --pages
+      - name: Preparar el sitio verificado
+        if: inputs.preparar_pages && github.event_name == 'workflow_dispatch'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist

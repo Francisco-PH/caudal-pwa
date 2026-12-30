@@ -1,0 +1,30 @@
+{
+  "dependencies": {
+    "preact": "^10.29.8"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "fake-indexeddb": "^6.2.9",
+    "happy-dom": "^21.0.4",
+    "playwright": "1.66.1",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  },
+  "name": "caudal",
+  "private": true,
+  "version": "0.2.1",
+  "type": "module",
+  "description": "Caudal: finanzas personales local-first (PWA para iPhone)",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host --port 4173 --strictPort",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:pages": "npm run build && node scripts/browser-check.mjs --pages",
+    "test:browser": "npm run build && node scripts/browser-check.mjs",
+    "check": "node scripts/check.mjs",
+    "build:preview": "node scripts/build-preview.mjs"
+  }
+}
