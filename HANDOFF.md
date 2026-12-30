@@ -1,6 +1,6 @@
 # Caudal · Estado de la entrega
 
-**29 de diciembre de 2026 · 0.2.1 para GitHub Pages**. Paquete compilado y verificado en Windows. Queda pendiente la aceptación en iPhone físico. La publicación en Pages se controla de forma manual.
+**30 de diciembre de 2026 · 0.3.0 para GitHub Pages**. Paquete compilado y verificado en Windows. Queda pendiente la aceptación en iPhone físico. La publicación en Pages se controla de forma manual.
 
 ## Estado del repositorio
 
@@ -19,12 +19,14 @@ npm run test:pages
 ```
 
 - `dist-preview/caudal-preview.html` se abre como archivo local para explorar la app con datos ficticios en memoria. La demo se reinicia al recargar.
-- `artifacts/caudal-0.2.1.zip` reúne los once archivos de producción en la raíz del ZIP.
+- `artifacts/caudal-0.3.0.zip` reúne los once archivos de producción en la raíz del ZIP.
 - `dist/` contiene la PWA. Para probar el almacenamiento normal en un origen local se puede usar `npx vite preview --host 127.0.0.1` y abrir la dirección indicada por Vite.
 - `artifacts/qa/` contiene las capturas generadas por el recorrido en navegadores. Las referencias seleccionadas están en [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md).
-- [Auditoría](docs/AUDITS.md) y [decisiones D-013 a D-020](DECISIONS.md) explican los cambios. La base y los respaldos siguen con esquema 1.
+- [Auditoría](docs/AUDITS.md) y [decisiones D-013 a D-022](DECISIONS.md) explican los cambios. La base y los respaldos siguen con esquema 1.
 
 ## Funciones nuevas
+
+La versión 0.3.0 renueva la bienvenida, la navegación y la lectura del patrimonio en móvil y escritorio. La gráfica se puede recorrer por mes. Los importes de flujo, la campana de pendientes y los movimientos recientes abren directamente su detalle. La captura incorpora iconos por categoría y cuenta. Consulta [diseño](DESIGN.md) y [guía de uso](docs/USER_GUIDE.md).
 
 La bienvenida y Ajustes incluyen una guía para instalar la PWA en iPhone. Ajustes separa el estado de uso sin red del permiso de almacenamiento persistente. La carpeta `/caudal-pwa/` usa su propia base y preferencias. Para traer un libro de la instalación original, sigue los pasos de [respaldo y traslado](docs/USER_GUIDE.md#instalar-en-el-iphone).
 

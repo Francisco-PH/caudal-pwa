@@ -9,7 +9,7 @@ realizadas, dividendos), presupuestos con proyección, metas y fondo de emergenc
 (interés compuesto con escenarios, crédito, capacidad), recurrentes, categorías editables,
 respaldo JSON/cifrado/CSV, importación CSV, instantáneas, bloqueo, modo privado, PWA offline.
 
-## F2 · Pulido y confianza (en curso, versión 0.2.1)
+## F2 · Pulido y confianza (en curso, versión 0.3.0)
 - Validación en iPhone real (ver HANDOFF § Verificación pendiente) y ajustes de detalle visual.
 - [x] Pruebas de navegador, capturas, accesibilidad automatizada y recarga sin red en Chromium y WebKit.
 - [x] Guía de instalación, prueba de apertura sin red bajo la ruta de Pages y publicación manual.

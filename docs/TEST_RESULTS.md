@@ -1,19 +1,19 @@
-# Resultados de pruebas · Caudal 0.2.1
+# Resultados de pruebas · Caudal 0.3.0
 
-**29 de diciembre de 2026.** Windows, Node 24.24.0, npm 11.21.3 y datos ficticios. La verificación se ejecutó contra esta copia local y su paquete de producción.
+**30 de diciembre de 2026.** Windows, Node 24.24.0, npm 11.21.3 y datos ficticios. La verificación se ejecutó contra esta copia local y su paquete de producción.
 
 | Control | Resultado |
 |---|---|
-| `npm run check` | **CHECK OK**, TypeScript estricto, 132 pruebas en 8 archivos y dos compilaciones |
+| `npm run check` | **CHECK OK**, TypeScript estricto, 135 pruebas en 8 archivos y dos compilaciones |
 | `npm run test:browser` | **BROWSER OK**, 8 recorridos en `/` y 72 capturas |
 | `npm run test:pages` | **BROWSER OK**, 8 recorridos en `/caudal-pwa/` y 72 capturas |
 | `npm audit` | 0 vulnerabilidades reportadas al consultar las dependencias del proyecto |
-| Paquete | 11 archivos, 183 KiB de JavaScript incluyendo el service worker, límite de 400 000 bytes |
+| Paquete | 11 archivos, 193 KiB de JavaScript incluyendo el service worker, límite de 400 000 bytes |
 | Vista previa | Inicio, navegación de las 4 pestañas, 7 secciones secundarias, captura rápida y 0 alertas |
 
-También se abrió `dist-preview/caudal-preview.html` directamente desde disco, sin red, en WebKit y Chromium. Se verificaron el patrimonio de la demo, la entrada a captura y la apertura del editor de reparto.
+En el control de 0.2.1 se abrió `dist-preview/caudal-preview.html` directamente desde disco, sin red, en WebKit y Chromium. Se verificaron el patrimonio de la demo, la entrada a captura y la apertura del editor de reparto.
 
-La ejecución inicial del árbol recibido pasó 85 de 87 pruebas. Dos pruebas de interfaz comprobaron el estado antes de que terminara IndexedDB. Se sustituyó esa espera por la cola de escritura y una aserción del resultado. La suite conserva los 87 casos y añade 45.
+La ejecución inicial del árbol recibido pasó 85 de 87 pruebas. Dos pruebas de interfaz comprobaron el estado antes de que terminara IndexedDB. Se sustituyó esa espera por la cola de escritura y una aserción del resultado. La suite conserva los 87 casos y añade 48.
 
 ## Cobertura automatizada
 
@@ -25,9 +25,9 @@ La ejecución inicial del árbol recibido pasó 85 de 87 pruebas. Dos pruebas de
 | `budgets-io.test.ts` | 17 | Datos de ejemplo íntegros, identidades patrimoniales, series, distribución, MSI, patrones, presupuestos y proyección, metas y fondo de emergencia, recurrentes (día ancla, quincenal), respaldo JSON ida y vuelta, rechazo de respaldos corruptos, cifrado AES-GCM, CSV export/import y duplicados |
 | `storage.test.ts` | 6 | Separación de instalaciones, compatibilidad con las rutas anteriores, IndexedDB sobrevive a cerrar y reabrir, commits atómicos ante error, borrado, rotación de instantáneas, almacenamiento en memoria |
 | `audit-regressions.test.ts` | 10 | Un caso por hallazgo de la auditoría: conciliación de inversiones, alta de tarjeta con corte pasado y MSI, aportación neta con ventas, promedios sin historia, pago nivelado con IVA, divisas sin tipo de cambio previo, presupuestos anidados, validación total del respaldo, fórmulas en CSV, instantáneas protectoras |
-| `ui.test.tsx` | 13 | Flujos completos en DOM (happy-dom) + IndexedDB: bienvenida → cuenta → gasto en 3 toques → persistencia tras reabrir; deshacer; transferencia a tarjeta = pago; compra a MSI; navegación por las 14 pantallas; ocultar importes; presupuesto; bloqueo con código (el código no se guarda en claro); alta de tarjeta con MSI en curso, edición de un gasto dividido y su plan, privacidad en vistas secundarias, saldo mal escrito y doble toque |
+| `ui.test.tsx` | 16 | Exploración mensual del patrimonio, agenda, detalle de recientes, filtros de gastos, búsqueda sin acentos.  Flujos completos en DOM (happy-dom) + IndexedDB: bienvenida → cuenta → gasto en 3 toques → persistencia tras reabrir; deshacer; transferencia a tarjeta = pago; compra a MSI; navegación por las 14 pantallas; ocultar importes; presupuesto; bloqueo con código (el código no se guarda en claro); alta de tarjeta con MSI en curso, edición de un gasto dividido y su plan, privacidad en vistas secundarias, saldo mal escrito y doble toque |
 | `release.test.ts` | 39 | Límites seguros, centavos y escalas, importaciones incompletas, cargos y abonos, costo histórico, instantáneas, concurrencia, fallos de escritura, meses cortos, fecha de reporte, divisas, presupuestos y proyecciones |
-| **Total** | **132** | |
+| **Total** | **135** | |
 
 ## Aceptación en navegador
 
@@ -46,7 +46,7 @@ Ambos motores comprueban desbordamiento horizontal en contenedores principales, 
 
 En Chromium de 375 px, axe-core 4.14.1 comprobó 16 vistas por tema y ruta con las etiquetas WCAG 2.0 y 2.1 A y AA. Sin infracciones detectadas por esas reglas. La revisión automática se complementa con inspección visual y pruebas manuales de tecnología asistiva.
 
-Las capturas completas quedan en `artifacts/qa/` y `artifacts/qa/pages/`. Se conservaron seis referencias de WebKit con datos de la semilla. El recorrido detecta desbordamientos y cambios funcionales. La comparación de imágenes es manual.
+Las capturas completas quedan en `artifacts/qa/` y `artifacts/qa/pages/`. Se conservaron ocho referencias de WebKit con datos de la semilla. El recorrido detecta desbordamientos y cambios funcionales. La comparación de imágenes es manual.
 
 | Inicio claro · 375 px | Inicio oscuro · 430 px |
 |---|---|
@@ -57,6 +57,12 @@ Las capturas completas quedan en `artifacts/qa/` y `artifacts/qa/pages/`. Se con
 | Guía de instalación · 375 px | Estado sin conexión · 375 px |
 |---|---|
 | ![Pasos para instalar desde Safari](capturas/instalacion.png) | ![Ajustes con el uso sin conexión listo](capturas/estado-pwa.png) |
+
+## Verificación del rediseño
+
+El primer recorrido de la versión 0.3.0 detectó un desborde del adorno del panel de patrimonio y texto blanco heredado en el título de la guía de instalación. Se acotó la ilustración al ancho del panel y se fijó el color de la hoja. Se mantuvieron las comprobaciones de geometría y contraste.
+
+En Chromium de escritorio se comprobó la selección mensual por teclado, volver a hoy, abrir y cerrar la agenda, abrir gastos del mes, limpiar filtros y buscar sin acentos. Se verificó el ancho del documento a 375, 390, 430, 960, 1024, 1200 y 1440 px. [Captura de escritorio](capturas/escritorio.png) · [Nueva bienvenida](capturas/bienvenida.png).
 
 ## Reproducción
 

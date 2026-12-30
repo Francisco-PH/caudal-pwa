@@ -57,3 +57,9 @@ Ver HANDOFF.md § Próximos pasos.
 - Ejecutar `npm run check`, `npm run test:pages` y `npm run test:browser` en secuencia. Ambas pruebas de navegador ocupan el puerto 4317. Comprobar la recarga y la apertura de una pestaña nueva sin red.
 - En 375 px las instrucciones al pie de la bienvenida quedaban detrás de la barra inferior. La guía se abre desde la cabecera. En las pruebas seleccionar Movimientos dentro de la navegación porque Inicio también tiene un acceso con ese nombre.
 - La rama pública parte del árbol revisado, con correo noreply. Mantener el historial anterior solo en local. El flujo de verificación de la rama principal carece de permisos de publicación.
+
+## Rediseño 0.3.0 · 30-dic-2026
+- La bienvenida tiene una acción directa para restaurar desde Ajustes. La ruta `#/mas/ajustes/respaldo` desplaza la vista a la sección de respaldos.
+- La tarjeta mensual enlaza a `#/movimientos/expense/AAAA-MM` o `#/movimientos/income/AAAA-MM`. La lista admite búsqueda sin acentos. Al cambiar el filtro se ocultan los totales generales del mes para evitar confundirlos con un subtotal.
+- El título de las hojas debe fijar su propio color de texto. De lo contrario hereda el blanco de la cabecera de bienvenida. Mantener la ilustración de la tarjeta dentro de su ancho.
+- Las reglas comunes viven en `styles.css`. La identidad, composición adaptable y estilos específicos se documentan en `dashboard.css` y `DESIGN.md`.

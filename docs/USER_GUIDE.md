@@ -10,6 +10,15 @@
 
 La disponibilidad sin conexión y la conservación de los datos son independientes. **Almacenamiento → Almacenamiento persistente** indica si el sistema concedió la solicitud. Conserva respaldos externos incluso cuando aparezca **Concedido**. Eliminar la app o limpiar los datos del sitio puede borrar tu información.
 
+## Moverte por Caudal
+
+En la bienvenida puedes agregar tu primera cuenta, explorar con datos de ejemplo o ir directamente a **Restaurar respaldo**. Al restaurar se sustituye el libro del destino y se guarda una instantánea de recuperación.
+
+- En **Inicio** elige **3M**, **6M** o **1A** para acotar la gráfica al historial disponible. Desliza sobre la curva o usa las flechas del teclado para consultar un mes. Pulsa **Volver a hoy** para recuperar la cifra actual.
+- Toca **Ingresos** o **Gastos** para abrir los movimientos del mes. En **Movimientos** puedes combinar búsqueda, fecha y tipo. La búsqueda acepta palabras sin acentos. **Limpiar** restablece la lista.
+- La campana muestra **Pendientes**. El ojo oculta los importes. Toca cualquier operación reciente para consultar su detalle.
+- En pantallas amplias, **Registrar** está en el menú lateral. En el teléfono se usa el **＋** central.
+
 ## Primeros pasos
 1. **Cuentas → Agregar.** Da de alta cada cuenta con su saldo de hoy: nómina, ahorro, efectivo,
    inversión, tarjetas, créditos y bienes (auto, inmueble). El saldo inicial no es ingreso.

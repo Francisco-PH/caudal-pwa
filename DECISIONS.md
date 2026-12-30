@@ -97,3 +97,9 @@ El flujo de Pages admite `workflow_dispatch` sobre `main`. La compilación solo 
 
 ## D-020 · Instalación y funcionamiento sin conexión
 El inicio y el ámbito relativos permiten servir los mismos archivos en la raíz y en una carpeta. La caché incorpora cambios de contenido en el manifiesto, HTML e íconos. El indicador de Ajustes se activa solo bajo control del service worker de la carpeta. Se muestra por separado el permiso para conservar los datos locales.
+
+## D-021 · De los totales al detalle
+Las tarjetas de flujo enlazan al listado por tipo y mes. El selector de fecha sustituye una segunda tira de botones y la búsqueda normaliza acentos. Inicio y Movimientos comparten la misma fila y el detalle del comprobante. Los puntos del gráfico proceden de la serie mensual del dominio. El control nativo de rango admite teclado y tacto.
+
+## D-022 · Una interfaz adaptable y recursos propios
+Se mantiene el registro central en el teléfono. En escritorio se muestra una barra lateral con los mismos destinos y una distribución en dos columnas. Iconos, paisaje y gráfica son SVG de la propia aplicación. No cambia la base de datos ni se agregan servicios o dependencias.

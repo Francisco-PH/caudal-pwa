@@ -1,5 +1,8 @@
 # TASKS
 
+## Completadas · Rediseño 0.3.0 · 30-dic-2026
+- [x] Rediseñar la experiencia completa de Caudal, desde la bienvenida y el resumen hasta el registro, la navegación, la consulta y los ajustes. Verificar accesibilidad, persistencia y uso sin conexión.
+
 ## Completadas · 0.2.1 · 29-dic-2026
 - [x] Crear el repositorio separado de GitHub y preparar el flujo de publicación manual.
 - [x] Verificar el manifiesto, los íconos, el alcance de la caché y el arranque sin red en `/` y `/caudal-pwa/`.

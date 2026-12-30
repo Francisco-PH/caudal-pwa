@@ -1,4 +1,8 @@
-# Caudal · 0.2.1
+# Caudal · 0.3.0
+
+[Bienvenida](docs/capturas/bienvenida.png) · [Modo oscuro](docs/capturas/inicio-oscuro.png) · [Guía visual](DESIGN.md)
+
+![Inicio de Caudal en escritorio con datos ficticios](docs/capturas/escritorio.png)
 
 **PWA para iPhone.** [Publicación manual en GitHub Pages](docs/DEPLOY.md) · [Instalación y traslado de datos](docs/USER_GUIDE.md#instalar-en-el-iphone).
 
