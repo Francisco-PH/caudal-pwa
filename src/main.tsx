@@ -2,6 +2,7 @@ import { render } from 'preact';
 import { App } from './ui/App';
 import { store } from './state/store';
 import './ui/styles.css';
+import './ui/dashboard.css';
 
 import { IS_PREVIEW } from './ui/kit';
 import { memoryStorage } from './storage/db';

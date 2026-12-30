@@ -3,24 +3,80 @@ import { formatDate, formatMonth, monthKey, today } from '../domain/dates';
 import { indexById, naturalSign } from '../domain/ledger';
 import { formatScaled, QTY_SCALE } from '../domain/money';
 import { flows } from '../domain/reports';
-import type { Transaction } from '../domain/types';
+import type { Account, Transaction } from '../domain/types';
+import { accountSymbol, Badge, Glyph, type SymbolName } from './Symbols';
 import { store } from '../state/store';
 import { TX_LABEL, txSummary } from './helpers';
 import { ask, attempt, Empty, Icon, Money, Sheet, toast, TopBar } from './kit';
 import { decompose, QuickAdd } from './QuickAdd';
 
+function searchKey(value: string) {
+  return value.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
+export function newestFirst(a: Transaction, b: Transaction) {
+  return b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt);
+}
+
+function movementSymbol(t: Transaction, byId: Map<string, Account>): SymbolName {
+  if (t.kind === 'expense') {
+    const category = t.postings.map(p => byId.get(p.accountId)).find(a => a?.kind === 'expense');
+    return category ? accountSymbol(category, byId) : 'tag';
+  }
+  if (t.kind === 'split') return 'split';
+  if (t.kind === 'card_payment') return 'card';
+  if (t.kind.startsWith('investment')) return 'chart';
+  if (t.kind === 'income') return 'incoming';
+  return t.kind === 'opening' ? 'bank' : 'transfer';
+}
+
+export function MovementRow(p: {
+  tx: Transaction; byId: Map<string, Account>; accountId?: string; recent?: boolean; onOpen: (t: Transaction) => void;
+}) {
+  const { tx: t, byId, accountId } = p;
+  const s = txSummary(t, byId);
+  const account = accountId ? byId.get(accountId) : undefined;
+  const amount = account
+    ? t.postings.filter(x => x.accountId === account.id).reduce((a, x) => a + x.amount, 0) * naturalSign(account)
+    : s.sign < 0 ? -s.amount : s.amount;
+  return (
+    <li>
+      <button class="row movement" onClick={() => p.onOpen(t)}>
+        <Badge name={movementSymbol(t, byId)} />
+        <div class="main">
+          <div class="title">{t.description}</div>
+          <div class="subtitle">{s.counterpart || TX_LABEL[t.kind]}{t.installmentPlanId ? ' · MSI' : ''}</div>
+        </div>
+        <div class="end">
+          <div class={`a ${!account && s.sign > 0 ? 'pos' : ''}`}>
+            <Money v={amount} cur={account?.currency ?? s.currency} signed={!!account || s.sign !== 0} />
+          </div>
+          <div class="b">{p.recent ? formatDate(t.date) : TX_LABEL[t.kind]}</div>
+        </div>
+      </button>
+    </li>
+  );
+}
+
 type Filter = 'all' | 'expense' | 'income' | 'transfer' | 'invest';
 
-export function Activity(p: { accountId?: string }) {
+export function Activity(p: { accountId?: string; preset?: 'income' | 'expense'; month?: string }) {
   const ds = store.ds;
   const byId = indexById(ds.accounts);
   const [q, setQ] = useState('');
-  const [filter, setFilter] = useState<Filter>('all');
-  const [month, setMonth] = useState<string>('all');
+  const [filter, setFilter] = useState<Filter>(p.preset ?? 'all');
+  const [month, setMonth] = useState<string>(p.month && /^\d{4}-\d{2}$/.test(p.month) ? p.month : 'all');
   const [open, setOpen] = useState<Transaction | null>(null);
   const [limit, setLimit] = useState(100);
-  const months = useMemo(() => [...new Set(ds.transactions.map((t) => monthKey(t.date)))].sort().reverse(), [ds.transactions]);
+  const months = useMemo(() => {
+    const values = new Set(ds.transactions.map(t => monthKey(t.date)));
+    if (month !== 'all') values.add(month);
+    return [...values].sort().reverse();
+  }, [ds.transactions, month]);
 
+  const needle = searchKey(q);
+  const filtered = !!needle || filter !== 'all' || month !== 'all';
+  const reset = () => { setMonth('all'); setFilter('all'); setQ(''); setLimit(100); };
   const list = ds.transactions
     .filter((t) => !p.accountId || t.postings.some((x) => x.accountId === p.accountId))
     .filter((t) => month === 'all' || monthKey(t.date) === month)
@@ -32,11 +88,11 @@ export function Activity(p: { accountId?: string }) {
       return ['investment_buy', 'investment_sell', 'investment_income'].includes(t.kind);
     })
     .filter((t) => {
-      if (!q.trim()) return true;
-      const s = q.trim().toLowerCase();
-      return t.description.toLowerCase().includes(s) || t.postings.some((x) => byId.get(x.accountId)?.name.toLowerCase().includes(s)) || (t.note ?? '').toLowerCase().includes(s);
+      if (!needle) return true;
+      return [t.description, t.note, ...t.postings.map(x => byId.get(x.accountId)?.name)]
+        .some(value => value && searchKey(value).includes(needle));
     })
-    .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
+    .sort(newestFirst);
 
   const groups = new Map<string, Transaction[]>();
   for (const t of list.slice(0, limit)) {
@@ -48,12 +104,22 @@ export function Activity(p: { accountId?: string }) {
 
   return (
     <div class={p.accountId ? '' : 'page'}>
-      {!p.accountId && <TopBar title="Movimientos" />}
+      {!p.accountId && <TopBar title="Movimientos" right={filtered && <button class="link" onClick={reset}>Limpiar</button>} />}
+      <div class="activity-tools">
       <div class="search">
         <Icon.search />
-        <input class="input" type="search" placeholder="Buscar descripción, cuenta o nota" value={q} onInput={(e) => setQ((e.target as HTMLInputElement).value)} aria-label="Buscar movimientos" />
+        <input class="input" type="search" placeholder="Buscar en movimientos" value={q} onInput={(e) => setQ((e.target as HTMLInputElement).value)} aria-label="Buscar movimientos" />
       </div>
-      <div class="chips" style={{ marginTop: 10 }}>
+      {months.length > 0 && <label class={`month-picker ${month !== 'all' ? 'active' : ''}`}>
+        <Glyph name="calendar" size={19} />
+        {month === 'all' ? 'Fecha' : formatMonth(month, 'short')}
+        <select aria-label="Filtrar por mes" value={month} onChange={e => setMonth(e.currentTarget.value)}>
+          <option value="all">Todas las fechas</option>
+          {months.map(m => <option value={m}>{formatMonth(m)}</option>)}
+        </select>
+      </label>}
+      </div>
+      <div class="chips filters" role="group" aria-label="Filtrar por tipo">
         {(
           [
             ['all', 'Todos'],
@@ -68,19 +134,11 @@ export function Activity(p: { accountId?: string }) {
           </button>
         ))}
       </div>
-      {months.length > 0 && (
-        <div class="chips">
-          <button class="chip" aria-pressed={month === 'all'} onClick={() => setMonth('all')}>
-            Todo
-          </button>
-          {months.map((m) => (
-            <button class="chip" aria-pressed={month === m} onClick={() => setMonth(m)}>
-              {formatMonth(m, 'short')}
-            </button>
-          ))}
-        </div>
-      )}
-      {mf && !p.accountId && (
+      {filtered && <div class="result-count" role="status">
+        <span>{list.length === 1 ? '1 movimiento' : `${list.length} movimientos`}</span>
+        {p.accountId && <button class="link" onClick={reset}>Limpiar filtros</button>}
+      </div>}
+      {mf && !p.accountId && filter === 'all' && !needle && (
         <div class="card" style={{ display: 'flex', justifyContent: 'space-around', padding: '12px 8px', marginTop: 6 }}>
           <div style={{ textAlign: 'center' }}>
             <div class="muted" style={{ fontSize: 12 }}>Ingresos</div>
@@ -104,35 +162,7 @@ export function Activity(p: { accountId?: string }) {
           </div>
           <div class="card">
             <ul class="list">
-              {txs.map((t) => {
-                const s = txSummary(t, byId);
-                let amount = s.amount;
-                let sign = s.sign;
-                if (p.accountId) {
-                  const acc = byId.get(p.accountId)!;
-                  amount = t.postings.filter((x) => x.accountId === p.accountId).reduce((a, x) => a + x.amount, 0) * naturalSign(acc);
-                  sign = 0;
-                }
-                return (
-                  <li>
-                    <button class="row" onClick={() => setOpen(t)}>
-                      <div class="main">
-                        <div class="title">{t.description}</div>
-                        <div class="subtitle">
-                          {s.counterpart || TX_LABEL[t.kind]}
-                          {t.installmentPlanId ? ' · MSI' : ''}
-                        </div>
-                      </div>
-                      <div class="end">
-                        <div class={`a ${sign > 0 ? 'pos' : ''}`}>
-                          <Money v={sign < 0 ? -amount : amount} cur={p.accountId ? byId.get(p.accountId)?.currency : s.currency} signed={sign !== 0 || !!p.accountId} />
-                        </div>
-                        <div class="b">{TX_LABEL[t.kind]}</div>
-                      </div>
-                    </button>
-                  </li>
-                );
-              })}
+              {txs.map(t => <MovementRow key={t.id} tx={t} byId={byId} accountId={p.accountId} onOpen={setOpen} />)}
             </ul>
           </div>
         </>

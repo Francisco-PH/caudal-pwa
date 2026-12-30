@@ -18,20 +18,6 @@ export const KIND_LABEL: Record<AccountKind, string> = {
   equity: 'Capital',
 };
 
-export const KIND_GLYPH: Partial<Record<AccountKind, string>> = {
-  cash: '¤',
-  checking: '▭',
-  savings: '◒',
-  investment: '◭',
-  receivable: '↘',
-  property: '⌂',
-  vehicle: '◇',
-  other_asset: '◆',
-  credit_card: '▬',
-  loan: '◔',
-  other_liability: '◓',
-};
-
 export const TX_LABEL: Record<TxKind, string> = {
   expense: 'Gasto',
   income: 'Ingreso',
@@ -70,12 +56,6 @@ export function categoryLabel(a: Account, byId: Map<string, Account>): string {
     return p ? `${p.name} · ${a.name}` : a.name;
   }
   return a.name;
-}
-
-export function glyphFor(a: Account, byId: Map<string, Account>): string {
-  if (a.icon) return a.icon;
-  if (a.parentId) return byId.get(a.parentId)?.icon ?? '•';
-  return KIND_GLYPH[a.kind] ?? '•';
 }
 
 /** Categorías usadas con más frecuencia en los últimos movimientos, para la captura rápida. */

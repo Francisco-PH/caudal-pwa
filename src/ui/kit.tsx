@@ -1,14 +1,15 @@
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { formatMoney, type CurrencyCode, type Minor } from '../domain/money';
+import { Glyph } from './Symbols';
 import { store } from '../state/store';
 
 // ---------- iconos (trazos propios, 24×24) ----------
 const P = { fill: 'none', stroke: 'currentColor', 'stroke-width': 1.7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' } as const;
 export const Icon = {
-  home: () => (<svg viewBox="0 0 24 24" {...P}><path d="M4 11.5 12 5l8 6.5" /><path d="M6.5 10v9h11v-9" /></svg>),
-  list: () => (<svg viewBox="0 0 24 24" {...P}><path d="M8 7h12M8 12h12M8 17h12" /><circle cx="4" cy="7" r="0.6" /><circle cx="4" cy="12" r="0.6" /><circle cx="4" cy="17" r="0.6" /></svg>),
-  wallet: () => (<svg viewBox="0 0 24 24" {...P}><rect x="3.5" y="6" width="17" height="13" rx="3" /><path d="M16 12.5h4.5M3.5 9.5h17" /></svg>),
+  home: () => (<svg viewBox="0 0 24 24" {...P}><path d="M3 10 12 3l9 7v9a2 2 0 0 1-2 2h-5v-7h-4v7H5a2 2 0 0 1-2-2z" /></svg>),
+  list: () => (<svg viewBox="0 0 24 24" {...P}><path d="M4 8h16m-5-5 5 5M20 16H4m5 5-5-5" /></svg>),
+  wallet: () => (<svg viewBox="0 0 24 24" {...P}><path d="M3 8V6l13-3v4M3 7h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM21 12h-6v5h6" /></svg>),
   chart: () => (<svg viewBox="0 0 24 24" {...P}><path d="M4 19h16" /><path d="M5 15l4-4 3.5 3L19 7" /></svg>),
   more: () => (<svg viewBox="0 0 24 24" {...P}><rect x="4" y="4" width="6.5" height="6.5" rx="2" /><rect x="13.5" y="4" width="6.5" height="6.5" rx="2" /><rect x="4" y="13.5" width="6.5" height="6.5" rx="2" /><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2" /></svg>),
   plus: () => (<svg viewBox="0 0 24 24" {...P} stroke-width={2.2}><path d="M12 5v14M5 12h14" /></svg>),
@@ -149,7 +150,7 @@ export function Sheet(p: { title: string; closeLabel?: string; onClose: () => vo
           <button onClick={close} disabled={busy}>{p.closeLabel ?? 'Cancelar'}</button>
           <h3>{p.title}</h3>
           {p.action ? (
-            <button onClick={act} disabled={busy || p.action.disabled} style={{ fontWeight: 650 }}>
+            <button class="sheet-action" onClick={act} disabled={busy || p.action.disabled} style={{ fontWeight: 650 }}>
               {p.action.label}
             </button>
           ) : (
@@ -208,7 +209,7 @@ export function Toggle(p: { label: string; sub?: string; checked: boolean; onCha
 export function Empty(p: { title: string; text?: string; action?: ComponentChildren; glyph?: string }) {
   return (
     <div class="empty">
-      <div class="glyph">{p.glyph ?? '◇'}</div>
+      <div class="glyph" aria-hidden="true">{p.glyph ?? <Glyph name="book" size={27} />}</div>
       <div class="t">{p.title}</div>
       {p.text && <div>{p.text}</div>}
       {p.action && <div style={{ marginTop: 16 }}>{p.action}</div>}

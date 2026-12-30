@@ -15,6 +15,7 @@ import {
 import { averageMonthlyExpense, averageMonthlyIncome, flows, byRoot, monthFlows, spendingPatterns } from '../domain/reports';
 import type { Budget, Goal } from '../domain/types';
 import { store } from '../state/store';
+import { accountSymbol, Badge } from './Symbols';
 import { categories, categoryLabel } from './helpers';
 import { moneyText, attempt, Bar, Empty, Field, go, Icon, Money, Section, Seg, Sheet, Text, toast, TopBar } from './kit';
 
@@ -44,8 +45,8 @@ export function Budgets() {
         <Empty title="Sin presupuestos" text="Define un monto mensual por categoría. Caudal proyecta el cierre del mes y te avisa si vas a excederlo." action={<button class="btn accent" onClick={() => setEdit('new')}>Crear presupuesto</button>} />
       ) : (
         <>
-          <div class="card pad">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+          <div class="card pad hero budget-total">
+            <div class="budget-totals">
               <div><div class="eyebrow">Gastado</div><div class="display" style={{ fontSize: 30 }}><Money v={tot.spent} /></div></div>
               <div style={{ textAlign: 'right' }}><div class="muted" style={{ fontSize: 13 }}>de <Money v={tot.budget} /></div><div class={`num ${tot.projected > tot.budget ? 'warn' : 'soft'}`} style={{ fontSize: 13 }}>Proyección <Money v={tot.projected} /></div></div>
             </div>
@@ -54,7 +55,8 @@ export function Budgets() {
           <div class="card" style={{ marginTop: 12 }}>
             {lines.map((l) => (
               <button class="row" style={{ display: 'block' }} onClick={() => setEdit(l.budget)}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}>
+                <div class="budget-line">
+                  <Badge name={accountSymbol(l.category, byId)} />
                   <span class="title">{categoryLabel(l.category, byId)}</span>
                   <span class="num"><Money v={l.spent} /> <span class="muted">/ <Money v={l.budget.amount} /></span></span>
                 </div>

@@ -3,6 +3,8 @@ import { store, useStore } from '../state/store';
 import { AccountDetail, AccountForm, Accounts } from './Accounts';
 import { Activity } from './Activity';
 import { ErrorBoundary } from './ErrorBoundary';
+import { Brand, destinations, Glyph } from './Symbols';
+import { balanceAccounts } from './helpers';
 import { Home } from './Home';
 import { Investments } from './Investments';
 import { go, Icon, IS_PREVIEW, Toaster, useRoute } from './kit';
@@ -68,7 +70,7 @@ export function App() {
   let screen;
   switch (top) {
     case 'movimientos':
-      screen = <Activity />;
+      screen = <Activity preset={sub === 'income' || sub === 'expense' ? sub : undefined} month={route[2]} />;
       break;
     case 'cuentas':
       screen = sub ? <AccountDetail id={sub} /> : <Accounts onNew={() => setNewAccount(true)} />;
@@ -78,17 +80,18 @@ export function App() {
       break;
     case 'mas':
       screen =
-        sub === 'presupuestos' ? <Budgets /> : sub === 'metas' ? <Goals /> : sub === 'planeacion' ? <Planning /> : sub === 'analisis' ? <Insights /> : sub === 'recurrentes' ? <RecurringScreen /> : sub === 'categorias' ? <Categories /> : sub === 'ajustes' ? <SettingsScreen /> : <More />;
+        sub === 'presupuestos' ? <Budgets /> : sub === 'metas' ? <Goals /> : sub === 'planeacion' ? <Planning /> : sub === 'analisis' ? <Insights /> : sub === 'recurrentes' ? <RecurringScreen /> : sub === 'categorias' ? <Categories /> : sub === 'ajustes' ? <SettingsScreen backup={route[2] === 'respaldo'} /> : <More />;
       break;
     default:
       screen = <Home onAdd={() => setAdding(true)} onNewAccount={() => setNewAccount(true)} />;
   }
+  const onboarding = top === 'inicio' && !balanceAccounts(s.ds, true).length;
   const activeTab = top === 'inversiones' ? 'cuentas' : top;
 
   return (
-    <div class="shell">
+    <div class={onboarding ? 'shell onboarding' : 'shell'}>
       {IS_PREVIEW && (
-        <div class="page"><div class="banner info"><span>◇</span><span>Vista previa con datos ficticios. Aquí no se guarda nada; para usar Caudal con tus datos, instálala en tu iPhone.</span></div></div>
+        <div class="preview-strip">Vista previa con datos ficticios · Sin guardado</div>
       )}
       {s.status.snapshotWarning && <div class="page"><div class="banner" role="alert">{s.status.snapshotWarning}</div></div>}
       {!IS_PREVIEW && s.status.storageKind === 'memory' && (
@@ -97,22 +100,32 @@ export function App() {
       <main key={route.join('/')}>
         <ErrorBoundary resetKey={route.join('/')}>{screen}</ErrorBoundary>
       </main>
-      <div class="tabbar">
+      {!onboarding && <div class="tabbar">
+        <div class="side-brand"><Brand /></div>
         <nav aria-label="Secciones">
           {TABS.map(([k, label, I]) =>
             k === '+' ? (
               <button class="fab" aria-label="Registrar movimiento" onClick={() => setAdding(true)}>
-                <I />
+                <I /><span class="side-caption">Registrar</span>
               </button>
             ) : (
-              <button class="tab" aria-current={activeTab === k ? 'page' : undefined} onClick={() => go(k)}>
+              <button class="tab" aria-current={activeTab === k ? 'page' : undefined} onClick={() => route.join('/') === k ? window.scrollTo(0, 0) : go(k)}>
                 <I />
                 {label}
               </button>
             ),
           )}
+          <div class="side-extra">
+            <span>Herramientas</span>
+            {destinations.map(({ name, icon, path }) => (
+              <button class="side-item" key={path} onClick={() => go(path)}
+                aria-current={route.join('/').startsWith(path) ? 'page' : undefined}>
+                <Glyph name={icon} />{name}
+              </button>
+            ))}
+          </div>
         </nav>
-      </div>
+      </div>}
       {adding && <QuickAdd onClose={() => setAdding(false)} />}
       {newAccount && <AccountForm onClose={() => setNewAccount(false)} />}
       <Toaster />

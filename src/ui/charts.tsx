@@ -4,10 +4,10 @@ import { store } from '../state/store';
 
 /** Gráficas SVG propias: sin dependencias, nítidas y con colores del sistema de diseño. */
 
-export function AreaChart(p: { points: { key: string; value: Minor }[]; height?: number; label: string }) {
+export function AreaChart(p: { points: { key: string; value: Minor }[]; height?: number; label: string; selected?: string; onSelect: (key: string) => void }) {
   const W = 340;
-  const H = p.height ?? 120;
-  const pad = { t: 9, b: 25, l: 6, r: 6 };
+  const H = p.height ?? 106;
+  const pad = { t: 11, b: 25, l: 10, r: 10 };
   const vals = p.points.map((x) => x.value);
   if (vals.length < 2) return <div class="muted" style={{ padding: 16, fontSize: 13 }}>Aún no hay historia suficiente para graficar.</div>;
   const min = Math.min(...vals);
@@ -15,24 +15,32 @@ export function AreaChart(p: { points: { key: string; value: Minor }[]; height?:
   const span = max - min || Math.abs(max) || 1;
   const x = (i: number) => pad.l + (i * (W - pad.l - pad.r)) / (vals.length - 1);
   const y = (v: number) => pad.t + (1 - (v - min) / span) * (H - pad.t - pad.b);
-  const line = vals.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
+  const selected = p.points.findIndex(pt => pt.key === p.selected);
+  const index = selected < 0 ? vals.length - 1 : selected;
+  const point = p.points[index]!;
+  const line = vals.map((v, i) => {
+    if (!i) return `M${x(0)},${y(v)}`;
+    const mid = (x(i-1) + x(i)) / 2;
+    return `C${mid},${y(vals[i-1]!)} ${mid},${y(v)} ${x(i)},${y(v)}`;
+  }).join('');
   const area = `${line}L${x(vals.length - 1)},${H - pad.b}L${x(0)},${H - pad.b}Z`;
   const hidden = store.ds.settings.hideAmounts;
   const summary = `${p.label}: de ${formatMoney(vals[0]!)} a ${formatMoney(vals.at(-1)!)}`;
   return (
+    <div class="graph">
     <svg class="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={hidden ? p.label : summary}>
       <defs>
         <linearGradient id="ag" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="var(--accent)" stop-opacity="0.22" />
+          <stop offset="0" stop-color="var(--accent)" stop-opacity="0.35" />
           <stop offset="1" stop-color="var(--accent)" stop-opacity="0" />
         </linearGradient>
       </defs>
       {[0, 0.5, 1].map(f => <line x1={pad.l} x2={W - pad.r} y1={pad.t + f * (H - pad.t - pad.b)}
         y2={pad.t + f * (H - pad.t - pad.b)} stroke="currentColor" opacity="0.16" stroke-dasharray="3 4" />)}
       <path d={area} fill="url(#ag)" />
-      <path d={line} fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
-      {vals.slice(0, -1).map((v, i) => <circle cx={x(i)} cy={y(v)} r="2.2" fill="var(--accent)" />)}
-      <circle cx={x(vals.length - 1)} cy={y(vals.at(-1)!)} r="3.5" fill="var(--accent)" />
+      <path d={line} fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" />
+      <circle cx={x(index)} cy={y(point.value)} r="10" fill="var(--accent)" opacity=".22" />
+      <circle cx={x(index)} cy={y(point.value)} r="4" fill="var(--accent)" stroke="#153e3e" stroke-width="1.5" />
       {p.points.map((pt, i) =>
         i === 0 || i === vals.length - 1 || (vals.length > 2 && i === Math.floor(vals.length / 2)) ? (
           <text x={x(i)} y={H - 4} text-anchor={i === 0 ? 'start' : i === vals.length - 1 ? 'end' : 'middle'}>
@@ -41,6 +49,10 @@ export function AreaChart(p: { points: { key: string; value: Minor }[]; height?:
         ) : null,
       )}
     </svg>
+    <input type="range" min={0} max={vals.length - 1} value={index} aria-label="Explorar patrimonio por mes"
+      aria-valuetext={hidden ? formatMonth(point.key) : `${formatMonth(point.key)}, ${formatMoney(point.value)}`}
+      onInput={e => p.onSelect(p.points[Number(e.currentTarget.value)]!.key)} />
+    </div>
   );
 }
 

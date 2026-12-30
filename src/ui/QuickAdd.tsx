@@ -7,7 +7,8 @@ import { formatMoney, minorToInput, parseMoney } from '../domain/money';
 import type { InstallmentPlan, Transaction } from '../domain/types';
 import { localKey } from '../storage/namespace';
 import { store } from '../state/store';
-import { balanceAccounts, categories, categoryLabel, frequentCategories, glyphFor, payingAccounts } from './helpers';
+import { accountSymbol, Glyph } from './Symbols';
+import { balanceAccounts, categories, categoryLabel, frequentCategories, payingAccounts } from './helpers';
 import { reviewSplit, SplitEditor, type SplitLine } from './SplitEditor';
 import { Field, haptic, IS_PREVIEW, Icon, Seg, Sheet, Text, toast } from './kit';
 
@@ -155,8 +156,9 @@ export function QuickAdd(p: { onClose: () => void; edit?: Transaction; initialMo
         />
       )}
       {!split && <div class="qa-amount" aria-live="polite">
-        <div class={`v display num ${minor ? '' : 'zero'}`}>{formatMoney(minor, cur)}</div>
-        {cur !== 'MXN' && <div class="muted">{cur}</div>}
+        <span class="currency">{cur}</span>
+        <div class={`v display num ${minor ? '' : 'zero'}`}>{formatMoney(minor, cur)}{amount.endsWith('.') && <span class="decimal-caret" />}</div>
+
       </div>}
 
       <div class="chips" ref={choices} role="group" aria-label={mode === 'income' ? 'Cuenta destino' : 'Cuenta'}>
@@ -168,7 +170,7 @@ export function QuickAdd(p: { onClose: () => void; edit?: Transaction; initialMo
             }
             setAcct(a.id);
           }}>
-            {a.name}
+            <Glyph name={accountSymbol(a)} size={16} />{a.name}
           </button>
         ))}
         {!accountChoices.length && <span class="muted" style={{ fontSize: 14 }}>Primero agrega una cuenta en la pestaña Cuentas.</span>}
@@ -203,7 +205,7 @@ export function QuickAdd(p: { onClose: () => void; edit?: Transaction; initialMo
           <div class="cat-grid" role="group" aria-label="Categoría">
             {catList.map((c) => (
               <button class="cat" aria-pressed={cat === c.id} onClick={() => setCat(c.id)}>
-                <span class="g" aria-hidden="true">{glyphFor(c, byId)}</span>
+                <span class={`g symbol-${accountSymbol(c, byId)}`}><Glyph name={accountSymbol(c, byId)} size={19} /></span>
                 <span>{c.name}</span>
               </button>
             ))}
@@ -214,7 +216,7 @@ export function QuickAdd(p: { onClose: () => void; edit?: Transaction; initialMo
             </button>
             {mode === 'expense' && available.length > 1 && (
               <button class="btn small" onClick={() => setLines([{ categoryId: cat ?? '', amount: '' }, { categoryId: '', amount: '' }])}>
-                Dividir gasto
+                <Glyph name="split" size={16} />Dividir gasto
               </button>
             )}
           </div>

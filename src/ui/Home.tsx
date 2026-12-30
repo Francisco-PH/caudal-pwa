@@ -9,8 +9,11 @@ import { assetAllocation, cardUsageBp, flows, monthlySeries, netWorthAt, netWort
 import { store } from '../state/store';
 import { AreaChart, Donut, IncomeExpenseBars, sliceColor } from './charts';
 import { categoryLabel } from './helpers';
-import { InstallGuide } from './Installation';
-import { attempt, go, Icon, IS_PREVIEW, Money, Section, Seg } from './kit';
+import { Welcome } from './Welcome';
+import { MovementRow, newestFirst, TxSheet } from './Activity';
+import { Badge, Brand, destinations, Glyph } from './Symbols';
+import type { Transaction } from '../domain/types';
+import { attempt, go, Icon, IS_PREVIEW, Money, Section, Seg, Sheet } from './kit';
 
 export function Home(p: { onAdd: () => void; onNewAccount: () => void }) {
   const [period, setPeriod] = useState<'3' | '6' | '12'>('12');
@@ -24,46 +27,10 @@ export function Home(p: { onAdd: () => void; onNewAccount: () => void }) {
     </button>
   );
 
-  const brand = (
-    <div class="brand display">
-      <svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
-        <path d="M3 10c9-7 17 7 26 0M3 22c9-7 17 7 26 0" />
-        <path d="M3 16c9-7 17 7 26 0" stroke="var(--gold)" />
-      </svg>
-      Caudal
-    </div>
-  );
-
-  if (!hasAccounts) {
-    return (
-      <div class="page">
-        <div class="topbar">
-          {brand}
-          <InstallGuide />
-        </div>
-        <div class="card welcome">
-          <div class="eyebrow">Bienvenido</div>
-          <h1 class="display">Tu centro de control financiero.</h1>
-          <svg class="welcome-water" aria-hidden="true" viewBox="0 0 340 94" fill="none">
-            {Array.from({ length: 11 }, (_, i) => (
-              <path stroke={i === 4 ? 'var(--gold)' : 'var(--accent)'} opacity={i === 4 ? 1 : 0.28 + i * 0.05}
-                d={`M-10 ${18 + i * 5} C88 ${90 - i * 4}, 120 ${-34 + i * 6}, 208 ${31 + i * 4} S311 ${14 + i * 7}, 355 ${12 + i * 3}`} />
-            ))}
-          </svg>
-          <p class="soft" style={{ margin: '0 0 18px' }}>
-            Agrega una cuenta y su saldo actual para empezar. Tus datos se guardan en este dispositivo.
-          </p>
-          <button class="btn accent block" onClick={p.onNewAccount}>
-            Agregar mi primera cuenta
-          </button>
-          <button class="btn block" style={{ marginTop: 10 }} onClick={() => attempt(() => store.loadDemo(), 'Datos de ejemplo cargados')}>
-            Explorar con datos de ejemplo
-          </button>
-          <p class="hint" style={{ textAlign: 'center' }}>Los datos de ejemplo son ficticios. Puedes borrarlos después en Ajustes.</p>
-        </div>
-      </div>
-    );
-  }
+  const [open, setOpen] = useState<Transaction | null>(null);
+  const [pending, setPending] = useState(false);
+  const [selectedMonth, setSelectedMonth] = useState<string | null>(null);
+  if (!hasAccounts) return <Welcome onNewAccount={p.onNewAccount} />;
 
   const snap = netWorthAt(ds, t);
   const mk = monthKey(t);
@@ -73,6 +40,8 @@ export function Home(p: { onAdd: () => void; onNewAccount: () => void }) {
   const firstWithData = series.findIndex((s) => s.netWorth !== 0 || s.income !== 0 || s.expense !== 0);
   const history = firstWithData < 0 ? [] : series.slice(firstWithData);
   const trimmed = history.slice(-Number(period));
+  const inspected = trimmed.find(s => s.key === selectedMonth && s.key !== mk);
+  const recent = [...ds.transactions].sort(newestFirst).slice(0, 4);
   const alloc = assetAllocation(snap, ds);
   const cov = emergencyCoverage(ds, t);
   const byId = indexById(ds.accounts);
@@ -92,44 +61,10 @@ export function Home(p: { onAdd: () => void; onNewAccount: () => void }) {
     return q && q.date < addDays(t, -7);
   });
 
-  return (
-    <div class="page">
-      <div class="topbar">
-        <div>
-          <h1 class="sr">Inicio</h1>
-          {brand}
-        </div>
-        <div class="header-date">{formatDate(t, 'long')}</div>
-        {eye}
-      </div>
-
-      <div class="card hero wealth">
-        <div class="wealth-head">
-          <div class="eyebrow">Patrimonio neto · MXN</div>
-          {history.length > 3 && <Seg label="Periodo de la gráfica" value={period} onChange={setPeriod}
-            options={[['3', '3 m'], ['6', '6 m'], ['12', '1 a']]} />}
-        </div>
-        <div class="amount display">
-          <Money v={snap.netWorth} />
-        </div>
-        <div class="delta">
-          <span class={`pill ${change.change >= 0 ? 'pos' : 'neg'}`}>
-            <Money v={change.change} signed /> {change.changeBp !== null && <span>· {formatBp(change.changeBp)}</span>}
-          </span>
-          <span class="muted">en {formatMonth(mk).split(' ')[0]}</span>
-        </div>
-        <div class="wealth-chart">
-          <AreaChart points={trimmed.map((s) => ({ key: s.key, value: s.netWorth }))} label="Evolución del patrimonio" />
-        </div>
-      </div>
-
-      <div class="grid2 card balance-grid">
-        <Stat flat label="Activos" v={snap.assets} />
-        <Stat flat label="Pasivos" v={snap.liabilities} />
-        <Stat flat label="Liquidez" v={snap.liquid} sub="Efectivo, bancos y ahorro" />
-        <Stat flat label="Patrimonio líquido" v={snap.liquidNetWorth} sub="Liquidez + inversiones − tarjetas" />
-      </div>
-
+  const hasAgenda = !!(cards.length || due.length || soon.length || budgetAlerts.length || needsBackup);
+  const monthName = formatMonth(mk).split(' ')[0];
+  const agenda = (
+    <>
       {needsBackup && (
         <div class="banner backup">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
@@ -138,54 +73,17 @@ export function Home(p: { onAdd: () => void; onNewAccount: () => void }) {
           <span style={{ flex: 1 }}>
             {ds.settings.lastBackupAt ? `Tu último respaldo tiene más de 14 días.` : 'Aún no tienes un respaldo.'}
           </span>
-          <button class="btn small" onClick={() => go('mas/ajustes')}>Respaldar</button>
+          <button class="btn small" onClick={() => go('mas/ajustes/respaldo')}>Respaldar</button>
         </div>
       )}
-
-      {snap.missingFx.length > 0 && (
-        <div class="banner">
-          <span>⚠︎</span>
-          <span>Faltan tipos de cambio para {snap.missingFx.join(', ')}. Esas cuentas no se suman al patrimonio hasta que registres uno en Ajustes.</span>
-        </div>
-      )}
-
-      <Section title={`Este mes · ${formatMonth(mk).split(' ')[0]}`} action={<button class="link" onClick={() => go('movimientos')}>Movimientos</button>}>
-        <div class="card">
-          <div class="grid2" style={{ gap: 0 }}>
-            <Stat flat label="Ingresos" v={month.income} tone="pos" />
-            <Stat flat label="Gastos" v={month.expense} />
-            <Stat flat label="Resultado" v={month.savings} tone={month.savings >= 0 ? 'pos' : 'neg'} sub={`Tasa de ahorro ${formatBp(month.savingsRateBp, 0)}`} />
-            <Stat flat label="Flujo de efectivo" v={month.netCashFlow} sub="Entradas − salidas de cuentas líquidas" />
-          </div>
-          <div style={{ padding: '4px 12px 10px' }}>
-            <IncomeExpenseBars points={series.slice(-6)} />
-            <div class="legend" style={{ padding: '0 4px' }}>
-              <span><i style={{ background: 'var(--chart-1)' }} />Ingresos</span>
-              <span><i style={{ background: 'var(--chart-2)' }} />Gastos</span>
-            </div>
-          </div>
-        </div>
-      </Section>
-
-      <Section title="Qué movió tu patrimonio">
-        <div class="card">
-          <Kv k="Resultado (ingresos − gastos)" v={change.netIncome} />
-          <Kv k="Plusvalía no realizada" v={change.unrealizedChange} />
-          {change.equityFlows !== 0 && <Kv k="Saldos iniciales y ajustes" v={change.equityFlows} />}
-          {change.other !== 0 && <Kv k="Tipo de cambio y otros" v={change.other} />}
-          <Kv k="Variación total" v={change.change} strong />
-        </div>
-        <p class="hint">Transferencias, pagos de tarjeta y aportaciones a inversión no cambian tu patrimonio: solo mueven dinero entre tus cuentas.</p>
-      </Section>
-
       {(cards.length > 0 || due.length > 0 || soon.length > 0 || budgetAlerts.length > 0) && (
-        <Section title="Atención">
+        <Section title="Agenda">
           <div class="card">
             <ul class="list">
               {due.map(({ r, d, more }) => (
                 <li>
                   <div class="row">
-                    <div class="ico">↻</div>
+                    <Badge name="repeat" />
                     <div class="main">
                       <div class="title">{r.name}</div>
                       <div class="subtitle">Pendiente del {formatDate(d)}{more > 0 ? ` · ${more} más después` : ''}</div>
@@ -199,7 +97,7 @@ export function Home(p: { onAdd: () => void; onNewAccount: () => void }) {
               {cards.map(({ a, st }) => (
                 <li>
                   <button class="row" onClick={() => go(`cuentas/${a.id}`)}>
-                    <div class="ico">▬</div>
+                    <Badge name="card" />
                     <div class="main">
                       <div class="title">{a.name}</div>
                       <div class="subtitle">
@@ -218,7 +116,7 @@ export function Home(p: { onAdd: () => void; onNewAccount: () => void }) {
               {budgetAlerts.slice(0, 3).map((l) => (
                 <li>
                   <button class="row" onClick={() => go('mas/presupuestos')}>
-                    <div class="ico">◔</div>
+                    <Badge name="budget" />
                     <div class="main">
                       <div class="title">{categoryLabel(l.category, byId)}</div>
                       <div class="subtitle">{l.state === 'over' ? 'Presupuesto excedido' : l.state === 'risk' ? 'Al ritmo actual lo excederás' : 'Llevas más del 80 %'}</div>
@@ -237,7 +135,7 @@ export function Home(p: { onAdd: () => void; onNewAccount: () => void }) {
               {soon.map(({ r, d }) => (
                 <li>
                   <div class="row">
-                    <div class="ico">◷</div>
+                    <Badge name="clock" />
                     <div class="main">
                       <div class="title">{r.name}</div>
                       <div class="subtitle">Próximo: {formatDate(d)}</div>
@@ -249,7 +147,122 @@ export function Home(p: { onAdd: () => void; onNewAccount: () => void }) {
           </div>
         </Section>
       )}
+      {!hasAgenda && <p class="soft">Estás al día. Aquí verás pagos, recordatorios y avisos de presupuesto.</p>}
+    </>
+  );
 
+  return (
+    <div class="page dashboard">
+      <div class="topbar home-head">
+        <h1 class="sr">Inicio</h1>
+        <Brand />
+        <time class="today" dateTime={t}>{formatDate(t)} · {t.slice(0, 4)}</time>
+        {eye}
+        <button class="icon-btn bell" aria-label="Ver pendientes" aria-haspopup="dialog" onClick={() => setPending(true)}>
+          <Glyph name="bell" />{hasAgenda && <i />}
+        </button>
+      </div>
+      <div class="dashboard-grid">
+        <div class="overview">
+          <div class="card hero wealth">
+            <svg class="currents" viewBox="0 0 235 175" aria-hidden="true" fill="none">
+              {Array.from({ length: 26 }, (_, i) => (
+                <path stroke="currentColor" stroke-width=".8" d={`M0 ${-50+i*4} C120 ${120-i*4} 175 ${-35+i*7} 310 ${68+i*4}`} />
+              ))}
+            </svg>
+            <div class="wealth-head">
+              <span>Patrimonio neto <small>MXN</small></span>
+              {history.length > 3 && <Seg label="Periodo de la gráfica" value={period}
+                onChange={v => { setPeriod(v); setSelectedMonth(null); }}
+                options={[['3', '3M'], ['6', '6M'], ['12', '1A']]} />}
+            </div>
+            <div class="amount display" aria-live="polite">
+              <Money v={inspected?.netWorth ?? snap.netWorth} />
+            </div>
+            <div class="delta">
+              {inspected ? <button class="return-today" onClick={() => setSelectedMonth(null)}>
+                {formatMonth(inspected.key)} · Volver a hoy <Glyph name="close" size={14} />
+              </button> : <>
+                <span class={`trend ${change.change >= 0 ? 'pos' : 'neg'}`}>
+                  <Glyph name={change.change >= 0 ? 'outgoing' : 'incoming'} size={16} />
+                  <Money v={change.change} signed /> {change.changeBp !== null && <span>({formatBp(change.changeBp)})</span>}
+                </span>
+                <span class="muted">en {monthName}</span>
+              </>}
+            </div>
+            <div class="wealth-chart">
+              <AreaChart points={trimmed.map(s => ({ key: s.key, value: s.netWorth }))}
+                selected={inspected?.key} onSelect={setSelectedMonth} label="Evolución del patrimonio" />
+            </div>
+          </div>
+      {snap.missingFx.length > 0 && (
+        <div class="banner">
+          <span>⚠︎</span>
+          <span>Faltan tipos de cambio para {snap.missingFx.join(', ')}. Esas cuentas no se suman al patrimonio hasta que registres uno en Ajustes.</span>
+        </div>
+      )}
+          <Section title="Este mes" action={<button class="link" onClick={() => go('mas/analisis')}>Ver análisis <Icon.chev /></button>}>
+            <div class="grid2 current-month">
+              {(['income', 'expense'] as const).map(key => (
+                <button class="card flow-tile" onClick={() => go(`movimientos/${key}/${mk}`)}>
+                  <span><Badge name={key === 'income' ? 'incoming' : 'outgoing'} />{key === 'income' ? 'Ingresos' : 'Gastos'}</span>
+                  <Money v={month[key]} />
+                </button>
+              ))}
+            </div>
+          </Section>
+          <div class="shortcuts">
+            {destinations.slice(0,4).map(({ name, path, icon }) => (
+              <button key={path} onClick={() => go(path)}>
+                <Badge name={icon} />{icon === 'goals' ? 'Metas' : icon === 'budget' ? 'Presupuesto' : name}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div class="recent">
+          <Section title="Últimos movimientos" action={<button class="link" onClick={() => go('movimientos')}>Ver todos <Icon.chev /></button>}>
+            {recent.length > 0 ? <ul class="list card">
+              {recent.map(tx => <MovementRow key={tx.id} tx={tx} byId={byId} onOpen={setOpen} recent />)}
+            </ul> : <button class="btn block" onClick={p.onAdd}>Registrar movimiento</button>}
+          </Section>
+          {hasAgenda && <div class="agenda">{agenda}</div>}
+        </div>
+        <div class="overview-detail">
+          <Section title="Balance" action={<button class="link" onClick={() => go('cuentas')}>Ver cuentas <Icon.chev /></button>}>
+            <div class="grid2 card balance-grid">
+              <Stat flat label="Activos" v={snap.assets} />
+              <Stat flat label="Pasivos" v={snap.liabilities} />
+              <Stat flat label="Liquidez" v={snap.liquid} sub="Efectivo, bancos y ahorro" />
+              <Stat flat label="Patrimonio líquido" v={snap.liquidNetWorth} sub="Liquidez + inversiones − tarjetas" />
+            </div>
+          </Section>
+          <Section title="Flujo mensual">
+            <div class="card">
+              <div class="grid2">
+                <Stat flat label="Resultado" v={month.savings} tone={month.savings >= 0 ? 'pos' : 'neg'} sub={`Tasa de ahorro ${formatBp(month.savingsRateBp, 0)}`} />
+                <Stat flat label="Flujo de efectivo" v={month.netCashFlow} sub="Entradas − salidas de cuentas líquidas" />
+              </div>
+          <div style={{ padding: '4px 12px 10px' }}>
+            <IncomeExpenseBars points={series.slice(-6)} />
+            <div class="legend" style={{ padding: '0 4px' }}>
+              <span><i style={{ background: 'var(--chart-1)' }} />Ingresos</span>
+              <span><i style={{ background: 'var(--chart-2)' }} />Gastos</span>
+            </div>
+          </div>
+        </div>
+      </Section>
+      <Section title="Qué movió tu patrimonio">
+        <div class="card">
+          <Kv k="Resultado (ingresos − gastos)" v={change.netIncome} />
+          <Kv k="Plusvalía no realizada" v={change.unrealizedChange} />
+          {change.equityFlows !== 0 && <Kv k="Saldos iniciales y ajustes" v={change.equityFlows} />}
+          {change.other !== 0 && <Kv k="Tipo de cambio y otros" v={change.other} />}
+          <Kv k="Variación total" v={change.change} strong />
+        </div>
+        <p class="hint">Transferencias, pagos de tarjeta y aportaciones a inversión no cambian tu patrimonio: solo mueven dinero entre tus cuentas.</p>
+      </Section>
+        </div>
+        <div class="overview-metrics">
       <Section title="Indicadores">
         <div class="grid2">
           <Indicator label="Endeudamiento" value={formatBp(snap.debtRatioBp)} sub="Pasivos / activos" />
@@ -283,6 +296,10 @@ export function Home(p: { onAdd: () => void; onNewAccount: () => void }) {
           </div>
         </Section>
       )}
+        </div>
+      </div>
+      {pending && <Sheet title="Pendientes" closeLabel="Cerrar" onClose={() => setPending(false)}>{agenda}</Sheet>}
+      {open && <TxSheet tx={open} onClose={() => setOpen(null)} />}
     </div>
   );
 }

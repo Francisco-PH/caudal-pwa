@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
+import { Glyph } from './Symbols';
 import { IS_PREVIEW, Section, Sheet } from './kit';
 
 function inAppWindow(): boolean {
@@ -11,7 +12,7 @@ export function InstallGuide() {
   if (IS_PREVIEW || inAppWindow()) return null;
   return (
     <>
-      <button class="btn small" aria-haspopup="dialog" onClick={() => setOpen(true)}>Cómo instalar</button>
+      <button class="btn small" aria-haspopup="dialog" onClick={() => setOpen(true)}><Glyph name="share" size={16} />Cómo instalar</button>
       {open && (
         <Sheet title="Instalar en iPhone" onClose={() => setOpen(false)} closeLabel="Cerrar">
           <ol class="install-steps">

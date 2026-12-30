@@ -63,7 +63,7 @@ afterEach(async () => { await store.whenIdle(); render(null, root); root.remove(
 
 describe('flujo completo en la interfaz', () => {
   it('bienvenida → crear cuenta con saldo → registrar gasto rápido → persiste tras reabrir', async () => {
-    expect(root.textContent).toContain('Tu centro de control financiero');
+    expect(root.textContent).toContain('Tu dinero, en perspectiva.');
     await click(byText('Agregar mi primera cuenta'));
     await type(fieldInput('Nombre'), 'Banco Ficticio');
     await type(fieldInput('Saldo actual'), '10,000');
@@ -88,6 +88,42 @@ describe('flujo completo en la interfaz', () => {
     const loaded = await idbStorage(db2).loadAll();
     expect(netWorthAt(loaded, today()).netWorth).toBe(9_754_50);
     expect(loaded.transactions.filter((t) => t.kind === 'expense')).toHaveLength(1);
+  });
+
+  it('Inicio permite inspeccionar el patrimonio y regresar al valor de hoy sin editar el libro', async () => {
+    await loadDemo();
+    const summary = () => root.querySelector('.wealth .amount')?.textContent;
+    const original = summary();
+    const count = store.ds.transactions.length;
+    await click(byText('3M'));
+    const slider = root.querySelector<HTMLInputElement>('.graph input')!;
+    expect(slider.max).toBe('2');
+    await type(slider, '0');
+    expect(root.querySelector('.return-today')).toBeTruthy();
+    await click(byText(/Volver a hoy/));
+    expect(summary()).toBe(original);
+    expect(store.ds.transactions).toHaveLength(count);
+  });
+
+  it('el acceso de gastos abre el mes correcto y se pueden limpiar filtros y buscar sin acentos', async () => {
+    await loadDemo();
+    await click(byText(/Gastos/, 'button.flow-tile'));
+    await flush();
+    expect(root.querySelector('.filters [aria-pressed=true]')?.textContent).toContain('Gastos');
+    expect(root.querySelector<HTMLSelectElement>('.month-picker select')?.value).toBe(today().slice(0, 7));
+    await click(byText('Limpiar'));
+    expect(root.querySelector<HTMLSelectElement>('.month-picker select')?.value).toBe('all');
+    await type(root.querySelector<HTMLInputElement>('.search input')!, 'nomina');
+    expect(root.querySelectorAll('.movement').length).toBeGreaterThan(0);
+  });
+
+  it('pendientes y últimos movimientos abren sus hojas desde Inicio', async () => {
+    await loadDemo();
+    await click(root.querySelector<HTMLElement>('.bell')!);
+    expect(root.querySelector('.sheet h3')?.textContent).toBe('Pendientes');
+    await click(byText('Cerrar'));
+    await click(root.querySelector<HTMLElement>('.recent .movement')!);
+    expect(root.querySelector('.sheet .table')).toBeTruthy();
   });
 
   it('deshacer un gasto recién registrado', async () => {

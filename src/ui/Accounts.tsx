@@ -8,7 +8,8 @@ import { netWorthAt } from '../domain/reports';
 import type { Account, AccountKind, InstallmentPlan, Transaction } from '../domain/types';
 import { store } from '../state/store';
 import { Activity } from './Activity';
-import { balanceAccounts, KIND_GLYPH, KIND_LABEL, payingAccounts } from './helpers';
+import { accountSymbol, Badge, Glyph } from './Symbols';
+import { balanceAccounts, KIND_LABEL, payingAccounts } from './helpers';
 import { ask, attempt, Bar, Empty, Field, go, Icon, Money, Section, Seg, Sheet, Text, toast, Toggle, TopBar } from './kit';
 
 const GROUPS: { title: string; kinds: AccountKind[] }[] = [
@@ -37,20 +38,16 @@ export function Accounts(p: { onNew: () => void }) {
           </button>
         }
       />
-      <div class="card" style={{ display: 'flex', justifyContent: 'space-around', padding: '14px 8px' }}>
-        <div style={{ textAlign: 'center' }}>
-          <div class="muted" style={{ fontSize: 12 }}>Activos</div>
-          <Money v={snap.assets} />
-        </div>
-        <div style={{ textAlign: 'center' }}>
-          <div class="muted" style={{ fontSize: 12 }}>Pasivos</div>
-          <Money v={snap.liabilities} />
-        </div>
-        <div style={{ textAlign: 'center' }}>
-          <div class="muted" style={{ fontSize: 12 }}>Patrimonio</div>
-          <Money v={snap.netWorth} class="display" />
+      <div class="card hero portfolio">
+        <div class="eyebrow">Patrimonio neto · MXN</div>
+        <div class="amount display"><Money v={snap.netWorth} /></div>
+        <div class="portfolio-stats">
+          <div><span>Activos</span><Money v={snap.assets} /></div>
+          <div><span>Pasivos</span><Money v={snap.liabilities} /></div>
         </div>
       </div>
+      {accounts.some(a => a.kind === 'investment') &&
+        <button class="portfolio-link" onClick={() => go('inversiones')}><Glyph name="chart" /> Ver portafolio de inversión <Icon.chev /></button>}
       {!accounts.length && <Empty title="Sin cuentas" text="Agrega tus cuentas con su saldo actual para empezar." />}
       {GROUPS.map((g) => {
         const list = accounts.filter((a) => g.kinds.includes(a.kind));
@@ -66,7 +63,7 @@ export function Accounts(p: { onNew: () => void }) {
                   return (
                     <li>
                       <button class="row" onClick={() => go(`cuentas/${a.id}`)}>
-                        <div class="ico" aria-hidden="true">{KIND_GLYPH[a.kind]}</div>
+                        <Badge name={accountSymbol(a)} />
                         <div class="main">
                           <div class="title">{a.name}</div>
                           <div class="subtitle">

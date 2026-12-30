@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { localKey } from '../storage/namespace';
 import { store } from '../state/store';
+import { Brand } from './Symbols';
 import { Icon } from './kit';
 
 export async function hashPin(pin: string, saltB64: string): Promise<string> {
@@ -50,7 +51,7 @@ export function LockScreen(p: { onUnlock: () => void }) {
   };
   return (
     <div class="lock">
-      <div class="display" style={{ fontSize: 34 }}>Caudal</div>
+      <Brand />
       <div class="soft" role="status">{waiting ? `Demasiados intentos. Espera ${Math.ceil((until - now) / 1000)} s` : msg}</div>
       <div class="dots" aria-hidden="true">
         {[0, 1, 2, 3, 4, 5].map((i) => <i class={i < pin.length ? 'on' : ''} />)}

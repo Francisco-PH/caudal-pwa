@@ -13,7 +13,7 @@
   },
   "name": "caudal",
   "private": true,
-  "version": "0.2.1",
+  "version": "0.3.0",
   "type": "module",
   "description": "Caudal: finanzas personales local-first (PWA para iPhone)",
   "scripts": {

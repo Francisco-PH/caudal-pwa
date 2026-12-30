@@ -9,31 +9,33 @@ import type { Account, Frequency, Recurring } from '../domain/types';
 import { store } from '../state/store';
 import { balanceAccounts, categories, payingAccounts, categoryLabel, txSummary } from './helpers';
 import { ask, attempt, moneyText, Empty, Field, go, Icon, Section, Seg, Sheet, Text, toast, Toggle, TopBar } from './kit';
+import { Badge, destinations } from './Symbols';
 import { Installation } from './Installation';
 import { hashPin } from './Lock';
 
 export function More() {
-  const items: [string, string, string][] = [
-    ['presupuestos', 'Presupuestos', 'Límites mensuales y proyección de cierre'],
-    ['metas', 'Metas y ahorro', 'Fondo de emergencia y objetivos'],
-    ['analisis', 'Análisis', 'Tendencias y patrones de consumo'],
-    ['planeacion', 'Planeación', 'Interés compuesto, créditos y capacidad'],
-    ['recurrentes', 'Recurrentes', 'Sueldos, rentas y suscripciones'],
-    ['categorias', 'Categorías', 'Organiza ingresos y gastos'],
-    ['ajustes', 'Ajustes y respaldo', 'Privacidad, bloqueo, exportar e importar'],
+  const groups = [
+    { title: 'Finanzas', items: destinations.slice(0, 4) },
+    { title: 'Organización', items: destinations.slice(4, 7) },
+    { title: 'Preferencias', items: destinations.slice(7) },
   ];
   return (
-    <div class="page">
+    <div class="page more-page">
       <TopBar title="Más" />
-      <div class="card">
-        {items.map(([path, t, s]) => (
-          <button class="row" onClick={() => go(`mas/${path}`)}>
-            <div class="main"><div class="title">{t}</div><div class="subtitle">{s}</div></div>
-            <span class="chev"><Icon.chev /></span>
-          </button>
-        ))}
-      </div>
-      <p class="hint" style={{ textAlign: 'center', marginTop: 24 }}>Caudal 0.2.1 · tus datos viven solo en este dispositivo</p>
+      {groups.map(group => (
+        <Section title={group.title}>
+          <div class="card">
+            {group.items.map(({ path, name, hint, icon }) => (
+              <button key={path} class="row" onClick={() => go(path)}>
+                <Badge name={icon} />
+                <div class="main"><div class="title">{name}</div><div class="subtitle">{hint}</div></div>
+                <span class="chev"><Icon.chev /></span>
+              </button>
+            ))}
+          </div>
+        </Section>
+      ))}
+      <p class="hint" style={{ textAlign: 'center', marginTop: 24 }}>Caudal 0.3.0 · tus datos viven solo en este dispositivo</p>
     </div>
   );
 }
@@ -236,7 +238,10 @@ function readFile(): Promise<string | null> {
   });
 }
 
-export function SettingsScreen() {
+export function SettingsScreen(p: { backup?: boolean }) {
+  useEffect(() => {
+    if (p.backup) document.getElementById('backup')?.scrollIntoView?.({ block: 'start' });
+  }, [p.backup]);
   const ds = store.ds;
   const s = ds.settings;
   const st = store.status;
@@ -308,6 +313,7 @@ export function SettingsScreen() {
           {!ds.fxRates.length && <div class="kv"><span class="k muted">Solo necesarios si tienes cuentas en otra moneda.</span></div>}
         </div>
       </Section>
+      <div id="backup" />
       <Section title="Respaldo y exportación">
         <div class={`banner ${days !== null && days < 14 ? 'info' : ''}`}>
           <span>{days !== null && days < 14 ? '✓' : '⚠︎'}</span>
